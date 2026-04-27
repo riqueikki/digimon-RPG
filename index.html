@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Digimon RPG - Campanha</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <div id="screen-intro" class="screen active">
+    <div class="intro-bg"></div>
+    <div class="intro-content">
+      <div class="logo-wrap">
+        <h1 class="logo-title">DIGIMON</h1>
+        <span class="logo-sub">— Digital Battle RPG —</span>
+      </div>
+      <div class="crest-row">
+        <span class="crest">✦</span><span class="crest">✧</span><span class="crest">✦</span>
+      </div>
+      
+      <button class="btn-play pulse" onclick="goToSelect('casual')">
+        <span class="btn-icon">▶</span> JOGAR
+      </button>
+      
+      <button class="btn-play campaign" onclick="goToSelect('campaign')" style="margin-top: 15px; background: var(--c-accent2);">
+        <span class="btn-icon">🏰</span> CAMPANHA
+      </button>
+      
+      <p class="intro-hint">Monte seu trio e enfrente a CPU ou suba a Torre!</p>
+    </div>
+    <div class="scan-lines"></div>
+  </div>
+
+  <div id="screen-select" class="screen">
+    <div class="select-bg"></div>
+    <div class="select-header">
+      <h2 class="section-title">ESCOLHA SEU TRIO</h2>
+      <div class="selected-counter"><span id="counter">0</span>/3 selecionados</div>
+    </div>
+
+    <div class="digimon-grid" id="digimon-grid"></div>
+
+    <div class="select-footer">
+      <div class="player-team-preview">
+        <div class="preview-slots" id="preview-slots">
+          <div class="slot empty">?</div>
+          <div class="slot empty">?</div>
+          <div class="slot empty">?</div>
+        </div>
+      </div>
+      <button class="btn-ready" id="btn-ready" disabled onclick="confirmReady()">
+        PRONTO! ▶
+      </button>
+    </div>
+    <div class="scan-lines"></div>
+  </div>
+
+  <div id="screen-confirm" class="screen">
+    <div class="confirm-bg"></div>
+    <div class="confirm-box">
+      <h2 class="confirm-title">⚡ PREPARAR BATALHA ⚡</h2>
+      <div class="vs-row">
+        <div class="team-display">
+          <span class="team-label player-label">VOCÊ</span>
+          <div class="confirm-team" id="confirm-player-list"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="team-display">
+          <span class="team-label cpu-label">OPONENTE</span>
+          <div class="confirm-team" id="confirm-cpu-list"></div>
+        </div>
+      </div>
+      <div class="confirm-buttons">
+        <button class="btn-secondary" onclick="goToSelect(gameMode)">← Mudar equipe</button>
+        <button class="btn-primary" onclick="startBattle()">BATALHAR! ⚡</button>
+      </div>
+    </div>
+    <div class="scan-lines"></div>
+  </div>
+
+  <div id="screen-battle" class="screen">
+    <div class="battle-bg"></div>
+    <div class="battle-header">
+      <div class="turn-indicator" id="turn-indicator">Sua vez!</div>
+      <div class="round-counter" id="round-counter">Rodada: 1</div>
+    </div>
+
+    <div class="teams-bar">
+      <div class="team-bar player-bar" id="player-team-bar"></div>
+      <div class="team-bar cpu-bar" id="cpu-team-bar"></div>
+    </div>
+
+    <div class="arena">
+      <div class="fighter-slot player-side" id="player-sprite">
+        <div class="fighter-name" id="player-fighter-name">—</div>
+        <div class="fighter-sprite">
+          <img id="player-img" src="" alt="" />
+        </div>
+        <div class="hp-section">
+          <div class="hp-label">HP <span id="player-hp-val">100</span></div>
+          <div class="hp-bar-wrap"><div class="hp-bar player-hp" id="player-hp-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="battle-log-wrap">
+        <div class="battle-log" id="battle-log"></div>
+      </div>
+
+      <div class="fighter-slot cpu-side" id="cpu-sprite">
+        <div class="fighter-name" id="cpu-fighter-name">—</div>
+        <div class="fighter-sprite">
+          <img id="cpu-img" src="" alt="" />
+        </div>
+        <div class="hp-section">
+          <div class="hp-label">HP <span id="cpu-hp-val">100</span></div>
+          <div class="hp-bar-wrap"><div class="hp-bar cpu-hp" id="cpu-hp-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-panel" id="action-panel">
+      <div class="action-buttons">
+        <button class="btn-action attack" onclick="playerAction('attack')">⚔️ Atacar <span id="hint-attack" class="dmg-hint"></span></button>
+        <button class="btn-action defend" onclick="playerAction('defend')">🛡️ Defender</button>
+        <button class="btn-action special" id="btn-special" onclick="playerAction('special')">✨ Especial <span id="hint-special" class="dmg-hint"></span></button>
+      </div>
+      <div class="special-cooldown" id="special-cooldown"></div>
+    </div>
+
+    <div class="switch-panel hidden" id="switch-panel">
+      <div class="switch-title">Escolha o próximo:</div>
+      <div class="switch-options" id="switch-options"></div>
+    </div>
+    <div class="scan-lines"></div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <div class="result-bg"></div>
+    <div class="result-content">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <h2 class="result-title" id="result-title">FIM DE JOGO</h2>
+      <p class="result-sub" id="result-sub"></p>
+      <button class="btn-play pulse" onclick="resetGame()">▶ VOLTAR AO INÍCIO</button>
+    </div>
+    <div class="scan-lines"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
